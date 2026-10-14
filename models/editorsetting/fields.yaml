@@ -1,0 +1,209 @@
+# ===================================
+#  Form Field Definitions
+# ===================================
+
+tabs:
+    fields:
+        edit_mode:
+            label: Edition mode
+            tab: General
+            type: radio
+            default: global
+            options:
+                global: ['All zones at once', 'A button in a corner of the page highlights every editable zone, everything is saved in one go.']
+                inline: ['One zone at a time', 'A discreet pencil appears on each zone, zones are edited and saved one by one.']
+        launcher_position:
+            label: Button position
+            tab: General
+            type: dropdown
+            span: left
+            default: bottom-left
+            options:
+                bottom-left: Bottom left
+                bottom-right: Bottom right
+                top-left: Top left
+                top-right: Top right
+            trigger:
+                action: show
+                field: edit_mode
+                condition: value[global]
+        accent_color:
+            label: Accent color
+            comment: Color of the outlines, buttons and active tools.
+            tab: General
+            type: colorpicker
+            span: right
+            default: '#2563eb'
+
+        image_editor:
+            label: Image editor
+            comment: Crop, rotate, filter and annotate images with Filerobot before inserting them.
+            tab: Images
+            type: switch
+            default: true
+        edited_images:
+            label: Edited images
+            tab: Images
+            type: balloon-selector
+            default: copy
+            options:
+                copy: Save as a new file
+                overwrite: Overwrite the original
+            trigger:
+                action: show
+                field: image_editor
+                condition: checked
+        media_folder:
+            label: Default media folder
+            comment: Folder opened by the media manager when a zone does not set the "folder" property, e.g. /pages
+            tab: Images
+            type: text
+
+        presets:
+            label: Toolbar presets
+            tab: Presets
+            type: repeater
+            titleFrom: code
+            prompt: Add a preset
+            commentAbove: >-
+                Use a preset with <code>preset="code"</code>, or <code>toolbar="code"</code> as with FrontEditor.
+                Presets named <code>full</code> and <code>simple</code> are used by default for normal and simple zones.<br>
+                Available tools: <code>undo redo p h1 h2 h3 h4 h5 h6 styles bold italic underline strikethrough subscript superscript inlinecode link unlink forecolor backcolor bullist numlist blockquote hr alignleft aligncenter alignright alignjustify image media table removeformat code</code>,
+                separate groups with <code>|</code>.
+            commentHtml: true
+            form:
+                fields:
+                    code:
+                        label: Code
+                        type: text
+                        span: left
+                    mode:
+                        label: Mode
+                        type: dropdown
+                        span: right
+                        default: normal
+                        options:
+                            normal: Normal (paragraphs, headings, lists, images...)
+                            simple: Simple (inline text only)
+                    toolbar:
+                        label: Toolbar
+                        type: textarea
+                        size: small
+                        default: 'undo redo | p h2 h3 h4 | styles | bold italic underline strikethrough | link | forecolor backcolor | bullist numlist blockquote hr | alignleft aligncenter alignright | image media table | removeformat code'
+                    styles:
+                        label: Style preset
+                        comment: Code of a style preset, available with the "styles" tool.
+                        type: text
+                        span: left
+                    placeholder:
+                        label: Placeholder
+                        comment: Text displayed in an empty zone.
+                        type: text
+                        span: right
+
+        styles:
+            label: Style presets
+            tab: Styles
+            type: repeater
+            titleFrom: code
+            prompt: Add a style preset
+            commentAbove: >-
+                Styles apply CSS classes from your theme. A paragraph or heading style turns the current block into that element,
+                <code>span</code> wraps the selected text, other elements (link, list, quote, image...) receive the class when selected.
+            commentHtml: true
+            form:
+                fields:
+                    code:
+                        label: Code
+                        type: text
+                    items:
+                        label: Styles
+                        type: datatable
+                        adding: true
+                        searching: false
+                        columns:
+                            title:
+                                title: Title
+                                type: string
+                            element:
+                                title: Element
+                                type: dropdown
+                                options:
+                                    p: Paragraph (p)
+                                    h1: Heading 1 (h1)
+                                    h2: Heading 2 (h2)
+                                    h3: Heading 3 (h3)
+                                    h4: Heading 4 (h4)
+                                    h5: Heading 5 (h5)
+                                    h6: Heading 6 (h6)
+                                    span: Selected text (span)
+                                    a: Link (a)
+                                    ul: Bulleted list (ul)
+                                    ol: Numbered list (ol)
+                                    li: List item (li)
+                                    blockquote: Quote (blockquote)
+                                    img: Image (img)
+                                    table: Table (table)
+                            classes:
+                                title: Classes
+                                type: string
+
+        text_colors:
+            label: Text colors
+            tab: Colors
+            type: datatable
+            span: left
+            commentAbove: Colors offered by the "forecolor" tool. Leave empty to use a free color picker.
+            columns:
+                color:
+                    title: Color
+                    type: string
+                name:
+                    title: Name
+                    type: string
+        background_colors:
+            label: Background colors
+            tab: Colors
+            type: datatable
+            span: right
+            commentAbove: Colors offered by the "backcolor" tool. Leave empty to use a free color picker.
+            columns:
+                color:
+                    title: Color
+                    type: string
+                name:
+                    title: Name
+                    type: string
+
+        copy_section:
+            type: section
+            tab: Multisite
+            label: Copy content
+            comment: Copy the content files of a site to another site sharing the same theme. Shared zones are not affected.
+        copy_from:
+            label: Source
+            tab: Multisite
+            type: dropdown
+            span: left
+            placeholder: Choose a source
+        copy_to:
+            label: Target
+            tab: Multisite
+            type: dropdown
+            span: right
+            placeholder: Choose a target
+        copy_overwrite:
+            label: Overwrite existing files
+            tab: Multisite
+            type: switch
+            default: false
+        copy_ignore:
+            label: Ignored folders
+            comment: One folder per line, matched anywhere in the folder structure.
+            tab: Multisite
+            type: textarea
+            size: small
+        copy_button:
+            tab: Multisite
+            type: partial
+            path: $/publipresse/tiptap/models/editorsetting/_copy_button.php

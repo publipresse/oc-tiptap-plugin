@@ -1,0 +1,30 @@
+{
+    "name": "publipresse-tiptap",
+    "private": true,
+    "description": "Front-end editor assets for the Publipresse.Tiptap October CMS plugin",
+    "scripts": {
+        "build": "node build.mjs",
+        "watch": "node build.mjs --watch"
+    },
+    "devDependencies": {
+        "@tiptap/core": "3.31.3",
+        "@tiptap/extension-document": "3.31.3",
+        "@tiptap/extension-image": "3.31.3",
+        "@tiptap/extension-subscript": "3.31.3",
+        "@tiptap/extension-superscript": "3.31.3",
+        "@tiptap/extension-table": "3.31.3",
+        "@tiptap/extension-text-align": "3.31.3",
+        "@tiptap/extension-text-style": "3.31.3",
+        "@tiptap/extensions": "3.31.3",
+        "@tiptap/pm": "3.31.3",
+        "@tiptap/starter-kit": "3.31.3",
+        "esbuild": "0.28.2",
+        "konva": "9.3.6",
+        "lucide": "1.46.0",
+        "react": "18.3.1",
+        "react-dom": "18.3.1",
+        "react-filerobot-image-editor": "4.8.1",
+        "react-konva": "18.2.10",
+        "styled-components": "5.3.11"
+    }
+}

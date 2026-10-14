@@ -1,0 +1,11 @@
+{
+    "name": "publipresse/tiptap-plugin",
+    "type": "october-plugin",
+    "description": "Edit OctoberCMS content directly from the frontend with Tiptap, the October media manager and Filerobot image editor.",
+    "keywords": ["october", "cms", "plugin", "tiptap", "frontend", "editor"],
+    "license": "MIT",
+    "require": {
+        "composer/installers": "~1.0",
+        "october/rain": "^4.4"
+    }
+}
