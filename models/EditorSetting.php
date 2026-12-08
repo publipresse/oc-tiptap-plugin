@@ -33,6 +33,8 @@ class EditorSetting extends SettingModel
         'presets.*.code' => 'required|alpha_dash',
         'presets.*.mode' => 'required|in:simple,normal',
         'styles.*.code' => 'required|alpha_dash',
+        'image_quality' => 'nullable|integer|between:1,100',
+        'image_max_width' => 'nullable|integer|min:0',
     ];
 
     /**
@@ -42,6 +44,8 @@ class EditorSetting extends SettingModel
         'presets.*.code' => 'Code',
         'presets.*.mode' => 'Mode',
         'styles.*.code' => 'Code',
+        'image_quality' => 'WebP quality',
+        'image_max_width' => 'Maximum width',
     ];
 
     /**
@@ -54,6 +58,9 @@ class EditorSetting extends SettingModel
         $this->accent_color = '#2563eb';
         $this->image_editor = true;
         $this->edited_images = 'copy';
+        $this->optimize_images = true;
+        $this->image_quality = 85;
+        $this->image_max_width = 2000;
         $this->presets = [
             ['code' => 'full', 'mode' => Zone::MODE_NORMAL, 'toolbar' => Zone::FULL_TOOLBAR],
             ['code' => 'basic', 'mode' => Zone::MODE_NORMAL, 'toolbar' => 'p h2 h3 | bold italic link | bullist numlist'],

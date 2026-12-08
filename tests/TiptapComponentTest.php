@@ -2,11 +2,14 @@
 
 use File;
 use Config;
+use Storage;
 use BackendAuth;
 use PluginTestCase;
 use Backend\Models\User;
 use Cms\Classes\Theme;
 use Cms\Classes\Controller;
+use Illuminate\Http\UploadedFile;
+use Publipresse\Tiptap\Models\EditorSetting;
 
 /**
  * TiptapComponentTest renders a page using the component from a throwaway
@@ -59,8 +62,9 @@ class TiptapComponentTest extends PluginTestCase
      */
     public function tearDown(): void
     {
-        // The backend auth manager is a static singleton, it would keep the user for the next test
+        // The backend auth manager and the settings cache are static, they would leak into the next test
         BackendAuth::logout();
+        EditorSetting::clearInternalCache();
         File::deleteDirectory(dirname($this->themesPath));
 
         parent::tearDown();
@@ -227,6 +231,36 @@ class TiptapComponentTest extends PluginTestCase
     }
 
     /**
+     * testUploadConvertsRetouchedImages to WebP, reduced to the zone size.
+     */
+    public function testUploadConvertsRetouchedImages()
+    {
+        $response = $this->uploadRetouchedImage(UploadedFile::fake()->image('blob.png', 3000, 1500), [
+            'source' => '/storage/app/media/team/photo.png',
+            'width' => 1200,
+        ]);
+
+        $this->assertMatchesRegularExpression('#^/team/photo-edit-\d{14}\.webp$#', $response['path']);
+        $this->assertSame([1200, 600, 'image/webp'], $this->mediaImageSize($response['path']));
+    }
+
+    /**
+     * testUploadOverwritingKeepsTheFormat of the original.
+     */
+    public function testUploadOverwritingKeepsTheFormat()
+    {
+        EditorSetting::set('edited_images', 'overwrite');
+
+        $response = $this->uploadRetouchedImage(UploadedFile::fake()->image('blob.png', 3000, 1500), [
+            'source' => '/storage/app/media/team/photo.png',
+            'width' => 1200,
+        ]);
+
+        $this->assertSame('/team/photo.png', $response['path']);
+        $this->assertSame([1200, 600, 'image/png'], $this->mediaImageSize('/team/photo.png'));
+    }
+
+    /**
      * testHandlersRejectVisitors
      */
     public function testHandlersRejectVisitors()
@@ -267,6 +301,40 @@ class TiptapComponentTest extends PluginTestCase
         $this->assertSame($status, $response->getStatusCode(), (string) $response->getContent());
 
         return (array) $response->json();
+    }
+
+    /**
+     * uploadRetouchedImage posts an image saved by the image editor, as an
+     * editor allowed to upload media, to a fake media disk.
+     *
+     * @param array<string, mixed> $data
+     * @return array<string, mixed>
+     */
+    protected function uploadRetouchedImage(UploadedFile $image, array $data): array
+    {
+        Storage::fake('media');
+        $this->actAsEditor(['publipresse.tiptap.editor' => 1, 'media.library' => 1, 'media.library.create' => 1]);
+
+        $response = $this->withHeaders([
+            'X-Requested-With' => 'XMLHttpRequest',
+            'X-AJAX-HANDLER' => 'editor::onTiptapUpload',
+        ])->post('/', ['image' => $image] + $data);
+
+        $this->assertSame(200, $response->getStatusCode(), (string) $response->getContent());
+
+        return (array) $response->json();
+    }
+
+    /**
+     * mediaImageSize returns the width, height and type of a media library image.
+     *
+     * @return array{0: int, 1: int, 2: string}
+     */
+    protected function mediaImageSize(string $path): array
+    {
+        $size = getimagesizefromstring(Storage::disk('media')->get($path));
+
+        return [$size[0], $size[1], $size['mime']];
     }
 
     /**

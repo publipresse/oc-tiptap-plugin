@@ -63,7 +63,7 @@ Visitors get the plain content. Only signed in editors load the editor script.
 | `tag` | Element wrapping a text zone, `div` by default. |
 | `class` | Class of the wrapper, or of the media element in media zones. |
 | `folder` | Media library folder opened when choosing a file. |
-| `width`, `height` | Media size. Images are resized by October's resizer, `width` and `height` attributes are always rendered to avoid layout shifts. In text zones, they resize the inserted images. |
+| `width`, `height` | Media size. Images are resized by October's resizer, `width` and `height` attributes are always rendered to avoid layout shifts. In text zones, they resize the inserted images. Images uploaded from the zone are reduced to this size, see [Uploaded images](#uploaded-images). |
 | `resize` | Resizer mode: `crop` (default when both dimensions are set), `auto`, `exact`, `portrait`, `landscape`, `fit`, `cover`. |
 | `quality`, `format` | Resizer quality (1-100) and output format (`webp`, `jpg`, `png`). |
 | `alt` | Fallback alternative text when the editor left it empty. |
@@ -85,11 +85,23 @@ Selecting an image in a text zone shows its actions: replace, retouch, alternati
 **Settings › Tiptap › Frontend editor**
 
 - **General**: edition mode (all zones at once with a corner button, or one zone at a time with a pencil), button position, accent color.
-- **Images**: enable Filerobot, save retouched images as a dated copy next to the original or over it, default media folder.
+- **Images**: enable Filerobot, save retouched images as a dated copy next to the original or over it, default media folder, optimization of uploaded images (WebP quality, maximum width).
 - **Presets**: toolbar presets (code, mode, tools, style preset, placeholder).
 - **Styles**: style presets mapping a title to an element and theme classes. A `p` or `h2` style turns the current block into that element with the class, `span` wraps the selection, `a`, `ul`, `ol`, `li`, `blockquote`, `img` and `table` styles add the class to the selected element.
 - **Colors**: palettes of the `forecolor` and `backcolor` tools. Empty palettes show a free color picker.
 - **Multisite**: copy the content of a site to another site sharing the theme.
+
+## Uploaded images
+
+Images uploaded from the editor, in the media manager or saved by Filerobot, are converted to WebP and reduced to the smallest size still covering their zone. Proportions are kept so the image can be cropped afterwards: a 5000×3000 photo uploaded in a `width=1600 height=900` zone is stored at 1600×960, never enlarged. A zone setting only `width` or `height` limits that side, a zone setting none uses the **Maximum width** setting (2000 px by default).
+
+- `photo.jpg` is stored as `photo.webp`, or `photo-2.webp` when the name is taken. The uploaded file is not kept.
+- Replacing an existing file (overwrite confirmed in the media manager, or Filerobot set to overwrite the original) keeps its format and only resizes it, so content linking to it keeps working.
+- GIF, SVG and AVIF are stored as uploaded, as are WebP images already small enough.
+- EXIF orientation is applied and metadata (including the GPS location of phone photos) is removed.
+- Imagick is used when available, GD otherwise. An image the server cannot process is stored as uploaded and a warning is logged.
+
+Turn it off with **Optimize uploaded images** in the settings. Images uploaded from the backend media manager are not affected.
 
 ## Multisite
 

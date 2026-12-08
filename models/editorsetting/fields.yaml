@@ -58,6 +58,37 @@ tabs:
             comment: Folder opened by the media manager when a zone does not set the "folder" property, e.g. /pages
             tab: Images
             type: text
+        optimize_images:
+            label: Optimize uploaded images
+            comment: Images uploaded from the editor are converted to WebP and reduced to the size of their zone, keeping their proportions so they can still be cropped.
+            tab: Images
+            type: switch
+            default: true
+        image_quality:
+            label: WebP quality
+            comment: From 1 to 100.
+            tab: Images
+            type: number
+            span: left
+            default: 85
+            min: 1
+            max: 100
+            trigger:
+                action: show
+                field: optimize_images
+                condition: checked
+        image_max_width:
+            label: Maximum width
+            comment: Width in pixels of images uploaded in a zone setting neither width nor height. 0 keeps their size.
+            tab: Images
+            type: number
+            span: right
+            default: 2000
+            min: 0
+            trigger:
+                action: show
+                field: optimize_images
+                condition: checked
 
         presets:
             label: Toolbar presets

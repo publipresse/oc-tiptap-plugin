@@ -72,6 +72,7 @@ export function openImageEditor(container, { source, locale, ratio, size, accent
         defaultToolId: TOOLS.CROP,
         Crop: {
             ratio: ratio || 'original',
+            ratioTitleKey: ratio ? 'zoneFormat' : undefined,
             presetsItems: ratio ? [{ titleKey: 'zoneFormat', descriptionKey: 'zoneFormatSize', ratio }] : [],
         },
         Rotate: { angle: 90, componentType: 'buttons' },

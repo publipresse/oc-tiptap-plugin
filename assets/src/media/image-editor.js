@@ -23,11 +23,14 @@ export function canRetouch(ui, src) {
  * editImage opens Filerobot on an image, saves the result in the media
  * library and resolves with it, or null when closed without saving.
  *
+ * `width` and `height` set the crop ratio offered by default, `limit` the size
+ * the saved image is reduced to, the zone size by default.
+ *
  * @param {Ui} ui
- * @param {{src: string, handler: string, width?: number, height?: number}} options
+ * @param {{src: string, handler: string, width?: number, height?: number, limit?: {width?: number|null, height?: number|null}}} options
  * @returns {Promise<{path: string, src: string}|null>}
  */
-export async function editImage(ui, { src, handler, width, height }) {
+export async function editImage(ui, { src, handler, width, height, limit = { width, height } }) {
     const loading = ui.toasts.show(t('toast.loadingEditor'), 'info', { sticky: true })
     let module
 
@@ -69,7 +72,7 @@ export async function editImage(ui, { src, handler, width, height }) {
             accent: ui.config.accentColor || '#2563eb',
             onSave: async blob => {
                 try {
-                    const result = await uploadImage(handler, blob, src)
+                    const result = await uploadImage(handler, blob, src, limit)
                     ui.toast(t('toast.imageSaved'), 'success')
                     finish(result)
                 }

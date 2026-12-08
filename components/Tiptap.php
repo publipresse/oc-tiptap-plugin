@@ -20,6 +20,7 @@ use Publipresse\Tiptap\Classes\MediaUrl;
 use Publipresse\Tiptap\Classes\MediaItem;
 use Publipresse\Tiptap\Classes\ContentPath;
 use Publipresse\Tiptap\Classes\HtmlCleaner;
+use Publipresse\Tiptap\Classes\ImageOptimizer;
 use Publipresse\Tiptap\Classes\ZoneRenderer;
 use Publipresse\Tiptap\Classes\EditedImagePath;
 use Publipresse\Tiptap\Models\EditorSetting;
@@ -214,7 +215,8 @@ class Tiptap extends ComponentBase
     }
 
     /**
-     * onTiptapUpload stores an image edited in the browser in the media library.
+     * onTiptapUpload stores an image edited in the browser in the media
+     * library, optimized for the size of its zone.
      *
      * @return array{path: string, src: string}
      */
@@ -240,14 +242,34 @@ class Tiptap extends ComponentBase
             default => throw new ApplicationException(__('publipresse.tiptap::lang.upload.invalid_type')),
         };
 
+        $source = MediaUrl::toPath((string) post('source'));
+        $overwrite = EditorSetting::get('edited_images') === 'overwrite';
+        $optimized = null;
+
+        if ($optimizer = ImageOptimizer::fromSettings()) {
+            // Overwriting keeps the format of the original, so the content linking to it keeps working
+            $optimized = $optimizer->optimize(
+                $file->getRealPath() ?: $file->getPathname(),
+                $extension,
+                (int) post('width') ?: null,
+                (int) post('height') ?: null,
+                $overwrite && $source && strtolower(pathinfo($source, PATHINFO_EXTENSION)) === $extension
+            );
+        }
+
         $path = EditedImagePath::make(
-            MediaUrl::toPath((string) post('source')),
-            $extension,
-            EditorSetting::get('edited_images') === 'overwrite',
+            $source,
+            $optimized['extension'] ?? $extension,
+            $overwrite,
             (string) EditorSetting::get('media_folder', '/')
         );
 
-        MediaLibrary::instance()->putFile($path, $file);
+        if ($optimized) {
+            MediaLibrary::instance()->put($path, $optimized['contents']);
+        }
+        else {
+            MediaLibrary::instance()->putFile($path, $file);
+        }
 
         return ['path' => $path, 'src' => MediaUrl::fromPath($path)];
     }
@@ -361,6 +383,8 @@ class Tiptap extends ComponentBase
             $data['styles'] = $zone->get('styles');
             $data['placeholder'] = $zone->get('placeholder');
             $data['folder'] = $folder;
+            $data['width'] = $zone->width();
+            $data['height'] = $zone->height();
         }
 
         return ['data-tiptap' => $this->encode($data)];

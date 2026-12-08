@@ -122,3 +122,13 @@ html.tt-modal-open {
     height: 100vh;
     background: #fff;
 }
+
+/* Filerobot opens its dialogs, menus and drawers at the end of the body, with
+   z-indexes from 1200 to 1400: they would open hidden behind the editor, and
+   the discard confirmation would leave it impossible to close */
+html.tt-image-editor-open .SfxModal-Wrapper,
+html.tt-image-editor-open .SfxPopper-wrapper,
+html.tt-image-editor-open .SfxPopup-root,
+html.tt-image-editor-open .SfxDrawer-temporary {
+    z-index: 2147483647;
+}

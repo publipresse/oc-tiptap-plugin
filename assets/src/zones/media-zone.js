@@ -71,7 +71,7 @@ export class MediaZone {
         const accept = this.options.mode
 
         if (accept === 'image') {
-            const item = await pickMedia(this.ui, { accept, folder: this.media.folder })
+            const item = await pickMedia(this.ui, { accept, folder: this.media.folder, width: this.media.width, height: this.media.height })
 
             if (item) {
                 this.set({ type: 'image', src: item.src, path: item.path, alt: this.value?.alt ?? '' })
@@ -83,6 +83,8 @@ export class MediaZone {
         openVideoChooser(this.ui, anchor, {
             accept,
             folder: this.media.folder,
+            width: this.media.width,
+            height: this.media.height,
             onPick: item => this.set({ type: item.type, src: item.src, path: item.path || null, alt: this.value?.alt ?? '' }),
         })
     }

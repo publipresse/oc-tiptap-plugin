@@ -6,13 +6,14 @@ const FILTERS = { image: 'image', video: 'video', media: 'everything' }
 
 /**
  * pickMedia opens October's media manager in a frame and resolves with the
- * chosen file, or null when cancelled.
+ * chosen file, or null when cancelled. Images uploaded in the frame are
+ * reduced to the width and height of the zone.
  *
  * @param {Ui} ui
- * @param {{accept?: 'image'|'video'|'media', folder?: string}} options
+ * @param {{accept?: 'image'|'video'|'media', folder?: string, width?: number|null, height?: number|null}} options
  * @returns {Promise<{type: 'image'|'video', path: string, src: string}|null>}
  */
-export function pickMedia(ui, { accept = 'image', folder = '' } = {}) {
+export function pickMedia(ui, { accept = 'image', folder = '', width = null, height = null } = {}) {
     return new Promise(resolve => {
         if (!ui.config.pickerUrl) {
             ui.toast(t('media.noAccess'), 'error')
@@ -25,6 +26,13 @@ export function pickMedia(ui, { accept = 'image', folder = '' } = {}) {
 
         if (folder) {
             url.searchParams.set('folder', folder)
+        }
+
+        // The media manager posts its uploads to the frame URL
+        for (const [name, value] of Object.entries({ width, height })) {
+            if (value) {
+                url.searchParams.set(name, value)
+            }
         }
 
         let result = null

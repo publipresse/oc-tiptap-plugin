@@ -9,9 +9,9 @@ import { parseVideoUrl } from './video.js'
  *
  * @param {Ui} ui
  * @param {HTMLElement} anchor
- * @param {{accept: 'video'|'media', folder?: string, onPick: function({type: string, src: string, path?: string})}} options
+ * @param {{accept: 'video'|'media', folder?: string, width?: number|null, height?: number|null, onPick: function({type: string, src: string, path?: string})}} options
  */
-export function openVideoChooser(ui, anchor, { accept, folder, onPick }) {
+export function openVideoChooser(ui, anchor, { accept, folder, width, height, onPick }) {
     const input = h('input', { class: 'tt-input', type: 'url', placeholder: t('video.url'), 'aria-label': t('video.url') })
 
     const submitLink = () => {
@@ -30,7 +30,7 @@ export function openVideoChooser(ui, anchor, { accept, folder, onPick }) {
     const browse = async () => {
         ui.popover.close()
 
-        const item = await pickMedia(ui, { accept, folder })
+        const item = await pickMedia(ui, { accept, folder, width, height })
         if (item) {
             onPick(item)
         }

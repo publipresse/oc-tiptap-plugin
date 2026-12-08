@@ -162,8 +162,18 @@ export function mediaTools(context) {
 // Images and videos
 //
 
+/**
+ * imagePickerOptions opens the media library on the zone folder, reducing
+ * uploaded images to the size the zone displays.
+ */
+function imagePickerOptions(context) {
+    const { folder, width, height } = context.zone.options
+
+    return { accept: 'image', folder, width, height }
+}
+
 async function insertImage(context) {
-    const item = await pickMedia(context.ui, { accept: 'image', folder: context.zone.options.folder })
+    const item = await pickMedia(context.ui, imagePickerOptions(context))
 
     if (item) {
         insertBlock(context, { type: 'image', attrs: { src: item.src, alt: '' } })
@@ -174,7 +184,7 @@ async function insertImage(context) {
 }
 
 async function replaceImage(context, { pos }) {
-    const item = await pickMedia(context.ui, { accept: 'image', folder: context.zone.options.folder })
+    const item = await pickMedia(context.ui, imagePickerOptions(context))
 
     if (item) {
         chain(context).setNodeSelection(pos).updateAttributes('image', { src: item.src, width: null, height: null }).run()
@@ -185,7 +195,8 @@ async function replaceImage(context, { pos }) {
 }
 
 async function retouchImage(context, { node, pos }) {
-    const result = await editImage(context.ui, { src: node.attrs.src, handler: context.zone.options.handler })
+    const { width, height, handler } = context.zone.options
+    const result = await editImage(context.ui, { src: node.attrs.src, handler, limit: { width, height } })
 
     if (result) {
         chain(context).setNodeSelection(pos).updateAttributes('image', { src: result.src }).run()

@@ -85,10 +85,15 @@ export async function saveZones(zones) {
 }
 
 /**
- * uploadImage stores an image edited in the browser in the media library.
+ * uploadImage stores an image edited in the browser in the media library,
+ * reduced to the width and height of its zone.
  *
+ * @param {string} handler
+ * @param {Blob} blob
+ * @param {string} source
+ * @param {{width?: number|null, height?: number|null}} size
  * @returns {Promise<{path: string, src: string}>}
  */
-export function uploadImage(handler, blob, source) {
-    return send(`${handler}::onTiptapUpload`, { image: blob, source: source || '' }, { files: true })
+export function uploadImage(handler, blob, source, { width = null, height = null } = {}) {
+    return send(`${handler}::onTiptapUpload`, { image: blob, source: source || '', width: width || '', height: height || '' }, { files: true })
 }

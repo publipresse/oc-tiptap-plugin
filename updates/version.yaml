@@ -1,1 +1,4 @@
 v1.0.0: First version of Tiptap, a frontend editor replacing Publipresse.FrontEditor
+v1.0.1:
+    - Images uploaded from the editor are converted to WebP and reduced to the size of their zone
+    - Fix the image editor that could not be closed after an edit, its dialogs and menus opening behind it
