@@ -332,7 +332,8 @@ class Tiptap extends ComponentBase
     {
         $html = $renderer->processImages($zone, (string) $content->parsedMarkup);
 
-        if ($content->isMarkupProcessable()) {
+        // isMarkupProcessable() n'existe pas dans toutes les versions d'October (absente en 4.4)
+        if (!method_exists($content, 'isMarkupProcessable') || $content->isMarkupProcessable()) {
             if ($this->controller->getPage()) {
                 $html = PageManager::processSnippets($html);
             }
